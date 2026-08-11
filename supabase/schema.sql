@@ -243,10 +243,10 @@ ON CONFLICT DO NOTHING;
 INSERT INTO public.videos (title, category, youtube_url, thumbnail_url, description)
 VALUES
 (
-  'Phim tư liệu: Hành trình 30 năm tìm đường cứu nước của Bác Hồ',
+  'Phim tư liệu: Chủ tịch Hồ Chí Minh tìm đường cứu nước (1911 - 1941)',
   'HÀNH TRÌNH BÁC HỒ',
-  'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
+  'https://www.youtube-nocookie.com/embed/z_IccuPuz3Y',
   'https://images.unsplash.com/photo-1544717305-2782549b5136?w=600',
-  'Thước phim tài liệu tái hiện quá trình bôn ba khắp 5 châu 4 biển của Chủ tịch Hồ Chí Minh.'
+  'Thước phim tài liệu tái hiện quá trình bôn ba khắp 5 châu 4 biển của Chủ tịch Hồ Chí Minh từ Bến cảng Nhà Rồng năm 1911.'
 )
 ON CONFLICT DO NOTHING;
