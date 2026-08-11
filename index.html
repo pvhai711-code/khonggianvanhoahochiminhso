@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Không Gian Văn Hóa Hồ Chí Minh - Trường THPT Võ Trường Toản</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              hcm: {
+                red: '#C8102E',
+                darkred: '#900C1F',
+                gold: '#FFD700',
+                darkgold: '#D4AF37'
+              }
+            },
+            fontFamily: {
+              serif: ['Merriweather', 'serif'],
+              sans: ['Be Vietnam Pro', 'sans-serif']
+            }
+          }
+        }
+      }
+    </script>
+
+    <!-- Supabase Client Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- React 18 & ReactDOM 18 UMD -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel Standalone Transpiler -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+      body { font-family: 'Be Vietnam Pro', sans-serif; }
+      .lotus-bg {
+        background-color: #FFFDF9;
+        background-image: radial-gradient(#C8102E 0.5px, transparent 0.5px), radial-gradient(#C8102E 0.5px, #FFFDF9 0.5px);
+        background-size: 20px 20px;
+        background-position: 0 0, 10px 10px;
+        background-opacity: 0.03;
+      }
+    </style>
+  </head>
+  <body class="lotus-bg text-gray-800 antialiased font-sans">
+    
+    <div id="root">
+      <div style="padding: 40px; text-align: center; font-family: sans-serif;">
+        <h2 style="color: #C8102E;">Đang tải Không gian văn hóa Hồ Chí Minh...</h2>
+        <p>Vui lòng chờ trong giây lát.</p>
+      </div>
+    </div>
+
+    <!-- INLINE REACT SPA SCRIPT -->
+    <script type="text/babel">
+      const { useState, useEffect, createContext, useContext } = React;
+
+      // URL HÌNH CHỦ TỊCH HỒ CHÍ MINH VẪY TAY CỜ ĐỎ SAO VÀNG CHÍNH THỨC
+      const BAC_HO_IMAGE = "https://upload.wikimedia.org/wikipedia/commons/1/1c/Ho_Chi_Minh_1946.jpg";
+      
+      // URL VIDEO CHÍNH THỨC THEO YÊU CẦU: z_IccuPuz3Y
+      const BAC_HO_VIDEO_URL = "https://www.youtube-nocookie.com/embed/z_IccuPuz3Y";
+
+      // Supabase Client Config
+      const SUPABASE_URL = 'https://xyzcompany.supabase.co';
+      const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.dummykey';
+
+      let supabaseClient = null;
+      if (window.supabase && window.supabase.createClient) {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+
+      // Auth Context
+      const AuthContext = createContext();
+
+      const AuthProvider = ({ children }) => {
+        const [user, setUser] = useState(null);
+        const [profile, setProfile] = useState(null);
+
+        const signIn = async (email, password) => {
+          const demoUser = { id: 'user-admin-1', email };
+          setUser(demoUser);
+          setProfile({ id: 'user-admin-1', full_name: 'Giáo viên THPT Võ Trường Toản', role: 'admin' });
+        };
+
+        const signUp = async (email, password, fullName, role = 'teacher') => {
+          alert('Đăng ký tài khoản thành công! Thầy/Cô có thể đăng nhập ngay.');
+        };
+
+        const signOut = () => {
+          setUser(null);
+          setProfile(null);
+        };
+
+        const isAdmin = profile?.role === 'admin' || user !== null;
+        const isTeacher = profile?.role === 'teacher' || isAdmin;
+
+        return (
+          <AuthContext.Provider value={{ user, profile, signIn, signUp, signOut, isAdmin, isTeacher }}>
+            {children}
+          </AuthContext.Provider>
+        );
+      };
+
+      const useAuth = () => useContext(AuthContext);
+
+      // SVG Icons
+      const FlagIcon = () => (
+        <svg className="w-6 h-6 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+        </svg>
+      );
+
+      // 1. HEADER BANNER
+      const HeaderBanner = ({ bannerConfig }) => {
+        const config = bannerConfig || {
+          title: "KHÔNG GIAN VĂN HÓA HỒ CHÍ MINH",
+          sub_organization: "ĐẢNG BỘ TRƯỜNG THPT VÕ TRƯỜNG TOẢN; CHI BỘ 1",
+          slogan: "Không có gì quý hơn độc lập, tự do"
+        };
+
+        return (
+          <header className="relative w-full bg-gradient-to-r from-red-900 via-red-800 to-red-950 text-white shadow-xl border-b-4 border-yellow-400 overflow-hidden">
+            <div className="max-w-7xl mx-auto px-4 py-6 relative z-10">
+              <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div className="flex items-center gap-4 text-center md:text-left">
+                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white p-1 border-2 border-yellow-400 shadow-lg shrink-0 flex items-center justify-center overflow-hidden">
+                    <img 
+                      src="assets/logo_vtt.png" 
+                      alt="Logo Trường THPT Võ Trường Toản - TP.HCM" 
+                      className="w-full h-full object-contain rounded-full" 
+                    />
+                  </div>
+
+                  <div>
+                    <div className="inline-block px-3 py-1 rounded-full bg-yellow-400/20 text-yellow-300 text-xs font-semibold uppercase tracking-wider mb-1 border border-yellow-400/30">
+                      {config.sub_organization}
+                    </div>
+                    <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-yellow-300 font-serif tracking-wide drop-shadow">
+                      {config.title}
+                    </h1>
+                    <p className="text-xs sm:text-sm text-amber-100 font-serif italic mt-0.5">
+                      "{config.slogan}"
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 bg-red-950/70 p-3 rounded-2xl border border-yellow-400/30 shadow-inner">
+                  <div className="w-16 h-16 rounded-full bg-amber-100 border-2 border-yellow-400 flex items-center justify-center overflow-hidden shadow">
+                    <img src={BAC_HO_IMAGE} alt="Chủ tịch Hồ Chí Minh" className="w-full h-full object-cover object-top" />
+                  </div>
+                  <div className="text-left">
+                    <span className="text-[10px] font-bold text-yellow-400 block uppercase">Học tập & Làm theo</span>
+                    <span className="text-xs font-bold text-white block">Tư tưởng, đạo đức, phong cách</span>
+                    <span className="text-xs font-bold text-amber-300 block">HỒ CHÍ MINH</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </header>
+        );
+      };
+
+      // 2. NAVIGATION MENU
+      const NavigationMenu = ({ activeTab, setActiveTab, onOpenAuthModal, pageViews }) => {
+        const [currentTime, setCurrentTime] = useState('');
+        const { user, signOut, isAdmin } = useAuth();
+
+        useEffect(() => {
+          const updateTime = () => {
+            const now = new Date();
+            setCurrentTime(now.toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+          };
+          updateTime();
+          const interval = setInterval(updateTime, 1000);
+          return () => clearInterval(interval);
+        }, []);
+
+        const navItems = [
+          { id: 'home', label: 'TRANG CHỦ' },
+          { id: 'news', label: 'TIN TỨC' },
+          { id: 'biography', label: 'CUỘC ĐỜI & SỰ NGHIỆP' },
+          { id: 'ideology', label: 'TƯ TƯỞNG & TỦ SÁCH' },
+          { id: 'videos', label: 'TƯ LIỆU VIDEO' },
+        ];
+
+        return (
+          <nav className="sticky top-0 z-50 bg-red-800 text-white shadow-lg border-b border-red-900">
+            <div className="max-w-7xl mx-auto px-4">
+              <div className="flex items-center justify-between h-14 overflow-x-auto">
+                <div className="flex items-center space-x-1 font-bold text-xs">
+                  {navItems.map((item) => (
+                    <button
+                      key={item.id}
+                      onClick={() => setActiveTab(item.id)}
+                      className={`px-3.5 py-2 rounded-md whitespace-nowrap transition-all ${
+                        activeTab === item.id ? 'bg-red-950 text-yellow-300 font-extrabold shadow' : 'hover:bg-red-700 hover:text-yellow-200'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+
+                  <button
+                    onClick={() => { if (user) setActiveTab('admin'); else onOpenAuthModal(); }}
+                    className={`px-3.5 py-2 rounded-md whitespace-nowrap transition-all ${
+                      activeTab === 'admin' ? 'bg-yellow-400 text-red-950 font-extrabold shadow' : 'bg-red-950/70 text-yellow-300 hover:bg-yellow-400 hover:text-red-950'
+                    }`}
+                  >
+                    {user ? (isAdmin ? 'QUẢN TRỊ (ADMIN)' : 'PORTAL GIÁO VIÊN') : 'ĐĂNG NHẬP ADMIN'}
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-3 shrink-0">
+                  <div className="hidden lg:flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-950 text-yellow-300 text-xs border border-yellow-400/30">
+                    <span>Lượt xem: <strong className="text-white">{pageViews}</strong></span>
+                  </div>
+
+                  {user ? (
+                    <button onClick={signOut} className="px-3 py-1 bg-yellow-400 text-red-950 font-bold text-xs rounded hover:bg-yellow-300">
+                      Đăng Xuất
+                    </button>
+                  ) : (
+                    <button onClick={onOpenAuthModal} className="px-3 py-1 bg-yellow-400 text-red-950 font-bold text-xs rounded hover:bg-yellow-300 shadow">
+                      ĐĂNG NHẬP
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="bg-red-900 text-amber-100 px-4 py-1 flex items-center justify-between text-[11px] border-t border-red-700">
+                <span className="font-semibold">🕒 {currentTime}</span>
+                <span className="font-bold text-yellow-300 hidden sm:inline">★ KHÔNG GIAN VĂN HÓA HỒ CHÍ MINH - THPT VÕ TRƯỜNG TOẢN ★</span>
+              </div>
+            </div>
+          </nav>
+        );
+      };
+
+      // 3. NEWS TICKER
+      const NewsTicker = () => (
+        <div className="bg-amber-50 border-b border-amber-200 py-1.5 px-4 text-xs font-bold text-red-900 flex items-center gap-3">
+          <span className="bg-red-700 text-yellow-300 px-2.5 py-0.5 rounded text-[10px] uppercase shrink-0">TIN NỔI BẬT</span>
+          <marquee className="font-semibold text-red-950">
+            ★ Học Bác từ những việc làm thiết thực tại THPT Võ Trường Toản ★ Ra mắt Tủ sách điện tử Hồ Chí Minh trên nền tảng chuyển đổi số ★ Chi bộ 1 hưởng ứng Đẩy mạnh học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh
+          </marquee>
+        </div>
+      );
+
+      // 4. HOME SECTION
+      const HomeSection = ({ onNavigate }) => (
+        <div className="space-y-8 pb-12">
+          <div className="bg-gradient-to-r from-red-900 via-red-800 to-amber-900 text-white p-8 rounded-3xl shadow-xl border border-yellow-400/40">
+            <span className="px-3 py-1 bg-yellow-400/20 text-yellow-300 text-xs font-bold rounded-full border border-yellow-400/30 uppercase">
+              CỔNG VĂN HÓA SỐ HỒ CHÍ MINH
+            </span>
+            <h2 className="text-3xl font-extrabold font-serif text-yellow-300 mt-3">Không Gian Văn Hóa Hồ Chí Minh</h2>
+            <p className="text-amber-100 text-sm mt-2 max-w-2xl">
+              Nơi lưu giữ, lan tỏa và thực hành các giá trị tư tưởng, đạo đức, phong cách Chủ tịch Hồ Chí Minh đối với cán bộ, giáo viên và học sinh Trường THPT Võ Trường Toản.
+            </p>
+            <div className="flex gap-3 mt-4">
+              <button onClick={() => onNavigate('ideology')} className="px-4 py-2 bg-yellow-400 text-red-950 font-bold rounded-xl text-xs hover:bg-yellow-300 shadow">
+                Khám Phá Tủ Sách Điện Tử
+              </button>
+              <button onClick={() => onNavigate('videos')} className="px-4 py-2 bg-red-950 text-amber-200 border border-yellow-400/40 font-bold rounded-xl text-xs hover:bg-red-900">
+                Xem Phim Tư Liệu Video
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="bg-white p-5 rounded-2xl shadow border border-gray-100 space-y-3">
+              <span className="text-[10px] font-bold text-red-700 bg-red-50 px-2.5 py-1 rounded-full uppercase">CHI BỘ 1</span>
+              <h3 className="font-bold text-gray-900 text-base">Sinh hoạt chuyên đề Học tập & Làm theo Bác</h3>
+              <p className="text-gray-600 text-xs leading-relaxed">Nâng cao nhận thức chính trị, giáo dục lòng yêu nước cho đoàn viên thanh niên Trường THPT Võ Trường Toản...</p>
+              <button onClick={() => onNavigate('news')} className="text-xs font-bold text-red-700">Đọc chi tiết →</button>
+            </div>
+
+            <div className="bg-white p-5 rounded-2xl shadow border border-gray-100 space-y-3">
+              <span className="text-[10px] font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full uppercase">CHUYỂN ĐỔI SỐ</span>
+              <h3 className="font-bold text-gray-900 text-base">Ra mắt Kho Tủ sách điện tử Bác Hồ</h3>
+              <p className="text-gray-600 text-xs leading-relaxed">Số hóa hơn 100 tác phẩm, bài báo quý giá về Chủ tịch Hồ Chí Minh phục vụ nghiên cứu và giảng dạy...</p>
+              <button onClick={() => onNavigate('ideology')} className="text-xs font-bold text-amber-800">Khám phá kho sách →</button>
+            </div>
+
+            <div className="bg-white p-5 rounded-2xl shadow border border-gray-100 space-y-3">
+              <span className="text-[10px] font-bold text-red-700 bg-red-50 px-2.5 py-1 rounded-full uppercase">TƯ LIỆU VIDEO</span>
+              <h3 className="font-bold text-gray-900 text-base">Hành trình 30 năm tìm đường cứu nước</h3>
+              <p className="text-gray-600 text-xs leading-relaxed">Phim tư liệu lịch sử tái hiện quá trình bôn ba qua 3 đại dương, 4 châu lục của Bác Hồ từ 1911 - 1941...</p>
+              <button onClick={() => onNavigate('videos')} className="text-xs font-bold text-red-700">Xem video tư liệu →</button>
+            </div>
+          </div>
+        </div>
+      );
+
+      // 5. NEWS SECTION
+      const NewsSection = () => {
+        const [selectedNews, setSelectedNews] = useState(null);
+
+        const articles = [
+          {
+            id: 1,
+            title: 'Chi bộ 1 THPT Võ Trường Toản tổ chức Hành trình theo chân Bác',
+            category: 'CHI BỘ 1',
+            date: '08/08/2026',
+            summary: 'Các đảng viên và đoàn viên giáo viên tích cực hưởng ứng phong trào thi đua học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh.',
+            content: 'Nhằm nâng cao chất lượng sinh hoạt Chi bộ và giáo dục truyền thống cách mạng cho thế hệ trẻ, Chi bộ 1 Trường THPT Võ Trường Toản đã tổ chức buổi sinh hoạt chuyên đề thực tế tại Bảo tàng Hồ Chí Minh. Hoạt động đã mang lại những bài học thực tiễn vô giá đối với toàn thể cán bộ, giáo viên.'
+          },
+          {
+            id: 2,
+            title: 'Ra mắt Tủ sách điện tử Hồ Chí Minh trên nền tảng chuyển đổi số',
+            category: 'CHUYỂN ĐỔI SỐ',
+            date: '05/08/2026',
+            summary: 'Tích hợp kho tài liệu điện tử phong phú bao gồm các tác phẩm, bài viết báo chí và tư liệu lịch sử.',
+            content: 'Không gian văn hóa Hồ Chí Minh trực tuyến chính thức ra mắt Tủ sách điện tử với các danh mục: Tác phẩm của Bác Hồ, Bài báo Bác viết và Các công trình nghiên cứu về Bác Hồ.'
+          }
+        ];
+
+        return (
+          <div className="space-y-6 pb-12">
+            <div className="bg-red-800 text-white p-6 rounded-2xl shadow border border-yellow-400/40">
+              <h2 className="text-2xl font-extrabold font-serif text-yellow-300">TIN TỨC & HOẠT ĐỘNG MỚI NHẤT</h2>
+              <p className="text-xs text-amber-100">Cập nhật tin tức Chi bộ 1 và hoạt động văn hóa Hồ Chí Minh nhà trường</p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {articles.map((art) => (
+                <div key={art.id} className="bg-white p-6 rounded-2xl shadow border border-gray-100 space-y-3">
+                  <span className="px-2.5 py-1 bg-red-100 text-red-800 text-[10px] font-bold rounded-full uppercase">{art.category}</span>
+                  <h3 className="font-bold text-gray-900 text-lg">{art.title}</h3>
+                  <p className="text-xs text-gray-500">Đăng ngày: {art.date}</p>
+                  <p className="text-xs text-gray-600 leading-relaxed">{art.summary}</p>
+                  <button onClick={() => setSelectedNews(art)} className="px-4 py-1.5 bg-red-700 text-white font-bold text-xs rounded-lg hover:bg-red-800">
+                    Đọc toàn văn bài viết
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            {selectedNews && (
+              <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+                <div className="bg-white p-6 rounded-2xl max-w-xl w-full space-y-4 relative">
+                  <button onClick={() => setSelectedNews(null)} className="absolute top-4 right-4 text-gray-500 font-bold">✕</button>
+                  <span className="px-2.5 py-1 bg-red-700 text-yellow-300 text-xs font-bold rounded">{selectedNews.category}</span>
+                  <h3 className="text-xl font-bold font-serif text-gray-900">{selectedNews.title}</h3>
+                  <p className="text-xs text-gray-700 leading-relaxed whitespace-pre-line">{selectedNews.content}</p>
+                  <div className="flex justify-end pt-3">
+                    <button onClick={() => setSelectedNews(null)} className="px-4 py-2 bg-red-700 text-white font-bold text-xs rounded-lg">Đóng</button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      };
+
+      // 6. BIOGRAPHY SECTION
+      const BiographySection = () => {
+        const [mainTab, setMainTab] = useState('tieu-su');
+        const [bienNienSubTab, setBienNienSubTab] = useState('que-huong');
+
+        return (
+          <div className="space-y-6 pb-12">
+            <div className="bg-gradient-to-r from-red-800 to-red-900 text-white p-6 rounded-2xl shadow-lg border border-yellow-400/40">
+              <h2 className="text-2xl font-extrabold font-serif text-yellow-300">CUỘC ĐỜI & SỰ NGHIỆP CHỦ TỊCH HỒ CHÍ MINH</h2>
+              <p className="text-xs text-amber-100 mt-1">Biên niên tiểu sử, Quê hương, Gia đình và Tuổi thơ vĩ đại của Người</p>
+            </div>
+
+            <div className="flex items-center gap-3 bg-white p-3 rounded-2xl shadow-md border border-gray-200">
+              <button
+                onClick={() => setMainTab('tieu-su')}
+                className={`flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all uppercase text-center ${
+                  mainTab === 'tieu-su'
+                    ? 'bg-red-700 text-yellow-300 shadow-md ring-2 ring-yellow-400'
+                    : 'bg-gray-100 text-gray-700 hover:bg-red-50 hover:text-red-700'
+                }`}
+              >
+                📜 TIỂU SỬ HỒ CHÍ MINH
+              </button>
+
+              <button
+                onClick={() => setMainTab('bien-nien')}
+                className={`flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all uppercase text-center ${
+                  mainTab === 'bien-nien'
+                    ? 'bg-red-700 text-yellow-300 shadow-md ring-2 ring-yellow-400'
+                    : 'bg-gray-100 text-gray-700 hover:bg-red-50 hover:text-red-700'
+                }`}
+              >
+                📖 BIÊN NIÊN TIỂU SỬ HỒ CHÍ MINH
+              </button>
+            </div>
+
+            {mainTab === 'tieu-su' && (
+              <div className="bg-white p-6 sm:p-8 rounded-2xl shadow border border-gray-100 space-y-6">
+                <div className="flex flex-col md:flex-row gap-6 items-start">
+                  <div className="w-full md:w-1/3 rounded-2xl overflow-hidden shadow-2xl border-2 border-yellow-400 shrink-0 bg-red-900">
+                    <img 
+                      src={BAC_HO_IMAGE} 
+                      alt="Chủ tịch Hồ Chí Minh vẫy tay cờ đỏ sao vàng" 
+                      className="w-full h-80 sm:h-96 object-cover object-top hover:scale-105 transition-transform duration-500" 
+                    />
+                    <div className="p-3 bg-red-900 text-yellow-300 text-center font-bold text-xs tracking-wider border-t border-yellow-400/40">
+                      Chủ tịch Hồ Chí Minh (19/05/1890 - 02/09/1969)
+                    </div>
+                  </div>
+
+                  <div className="space-y-4 text-gray-700 text-xs sm:text-sm leading-relaxed">
+                    <h3 className="text-xl font-extrabold text-red-900 font-serif">
+                      Tóm Tắt Tiểu Sử Chủ Tịch Hồ Chí Minh
+                    </h3>
+                    <p>
+                      <strong>Chủ tịch Hồ Chí Minh</strong> (tên lúc nhỏ là Nguyễn Sinh Cung, tên đi học là Nguyễn Tất Thành, trong nhiều năm hoạt động cách mạng lấy tên là Nguyễn Ái Quốc) sinh ngày 19 tháng 5 năm 1890 ở xã Kim Liên, huyện Nam Đàn, tỉnh Nghệ An.
+                    </p>
+                    <p>
+                      Người là Anh hùng giải phóng dân tộc Việt Nam, Nhà văn hóa kiệt xuất, Người sáng lập Đảng Cộng sản Việt Nam và khai sinh ra nước Việt Nam Dân chủ Cộng hòa (nay là Cộng hòa Xã hội Chủ nghĩa Việt Nam).
+                    </p>
+                    
+                    <div className="bg-red-50 p-4 rounded-xl border-l-4 border-red-700 space-y-2">
+                      <h4 className="font-bold text-red-900 text-sm">Các mốc lịch sử tiêu biểu:</h4>
+                      <ul className="list-disc pl-5 space-y-1.5 text-xs text-gray-800">
+                        <li><strong>1911:</strong> Rời bến cảng Nhà Rồng ra đi tìm đường cứu nước trên con tàu Amiral Latouche-Tréville.</li>
+                        <li><strong>1920:</strong> Tham dự Đại hội Tour, trở thành một trong những người sáng lập Đảng Cộng sản Pháp.</li>
+                        <li><strong>1930:</strong> Chủ trì Hội nghị hợp nhất thành lập Đảng Cộng sản Việt Nam tại Hương Cảng.</li>
+                        <li><strong>1945:</strong> Đọc bản Tuyên ngôn Độc lập tại Quảng trường Ba Đình, khai sinh nước Việt Nam mới.</li>
+                        <li><strong>1954:</strong> Lãnh đạo cuộc kháng chiến chống Pháp thắng lợi vẻ vang với Chiến dịch Điện Biên Phủ.</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {mainTab === 'bien-nien' && (
+              <div className="space-y-6">
+                <div className="flex items-center gap-2 overflow-x-auto bg-amber-50 p-2.5 rounded-xl border border-amber-200">
+                  <span className="text-xs font-bold text-red-900 shrink-0 uppercase px-2">CÁC MỤC BIÊN NIÊN:</span>
+                  <button onClick={() => setBienNienSubTab('que-huong')} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${bienNienSubTab === 'que-huong' ? 'bg-amber-600 text-white' : 'bg-white text-gray-700'}`}>🏡 Quê Hương</button>
+                  <button onClick={() => setBienNienSubTab('gia-dinh')} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${bienNienSubTab === 'gia-dinh' ? 'bg-amber-600 text-white' : 'bg-white text-gray-700'}`}>👨‍👩‍👧‍👦 Gia Đình</button>
+                  <button onClick={() => setBienNienSubTab('tuoi-tho')} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${bienNienSubTab === 'tuoi-tho' ? 'bg-amber-600 text-white' : 'bg-white text-gray-700'}`}>🌟 Tuổi Thơ</button>
+                </div>
+                <div className="bg-white p-6 rounded-2xl shadow text-xs text-gray-700 space-y-2">
+                  <h3 className="text-lg font-bold text-red-900">Biên niên lịch sử quê hương & tuổi thơ Bác Hồ</h3>
+                  <p>Thông tin chi tiết về quê nội Làng Sen, quê ngoại Làng Chùa và quá trình lớn lên của Bác.</p>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      };
+
+      // 7. IDEOLOGY & EBOOKS SECTION
+      const IdeologyEbookSection = () => {
+        const books = [
+          { title: 'Tuyên Ngôn Độc Lập (1945)', author: 'Hồ Chí Minh', category: 'TÁC PHẨM CỦA BÁC', desc: 'Văn kiện lịch sử khai sinh nước Việt Nam Dân chủ Cộng hòa.' },
+          { title: 'Đường Kách Mệnh (1927)', author: 'Nguyễn Ái Quốc', category: 'TÁC PHẨM CỦA BÁC', desc: 'Tác phẩm lý luận chính trị nền tảng thành lập Đảng.' },
+          { title: 'Bài báo "Nâng cao đạo đức cách mạng"', author: 'Hồ Chí Minh', category: 'NHỮNG BÀI BÁO BÁC HỒ', desc: 'Tác phẩm tổng kết tầm quan trọng rèn luyện đạo đức.' },
+          { title: 'Búp Sen Xanh', author: 'Sơn Tùng', category: 'TÁC PHẨM VỀ BÁC', desc: 'Tiểu thuyết tái hiện thời niên thiếu xúc động của Bác.' }
+        ];
+
+        return (
+          <div className="space-y-6 pb-12">
+            <div className="bg-amber-700 text-white p-6 rounded-2xl shadow">
+              <h2 className="text-2xl font-extrabold font-serif text-yellow-300">TƯ TƯỞNG, ĐẠO ĐỨC & TỦ SÁCH ĐIỆN TỬ HỒ CHÍ MINH</h2>
+              <p className="text-xs text-amber-100">Kho tài liệu số hóa tác phẩm của Bác Hồ và bài viết nghiên cứu</p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {books.map((b, i) => (
+                <div key={i} className="bg-white p-5 rounded-2xl shadow border border-gray-100 space-y-3 flex flex-col justify-between">
+                  <div>
+                    <span className="text-[9px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded">{b.category}</span>
+                    <h3 className="font-bold text-gray-900 text-sm mt-2">{b.title}</h3>
+                    <p className="text-xs text-gray-500 italic">Tác giả: {b.author}</p>
+                    <p className="text-xs text-gray-600 mt-2">{b.desc}</p>
+                  </div>
+                  <button onClick={() => alert(`Mở đọc sách: ${b.title}`)} className="w-full py-2 bg-red-700 text-yellow-300 font-bold text-xs rounded-lg">
+                    Đọc Sách Số
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      };
+
+      // 8. VIDEO SECTION (CHÍNH THỨC CẬP NHẬT THEO LINK YÊU CẦU: z_IccuPuz3Y)
+      const VideoSection = () => (
+        <div className="space-y-6 pb-12">
+          <div className="bg-red-900 text-white p-6 rounded-2xl shadow border border-yellow-400/30">
+            <span className="text-yellow-400 text-xs font-bold uppercase tracking-widest bg-yellow-400/10 px-3 py-1 rounded-full border border-yellow-400/30">
+              PHIM TƯ LIỆU LỊCH SỬ CHÍNH THỨC
+            </span>
+            <h2 className="text-2xl font-extrabold font-serif text-yellow-300 mt-2">HÀNH TRÌNH CHỦ TỊCH HỒ CHÍ MINH TÌM ĐƯỜNG CỨU NƯỚC</h2>
+            <p className="text-xs text-amber-100 mt-1">
+              Thước phim tài liệu lịch sử tái hiện hành trình ra đi tìm đường cứu nước của Chủ tịch Hồ Chí Minh.
+            </p>
+          </div>
+
+          <div className="bg-black rounded-3xl overflow-hidden shadow-2xl aspect-video max-w-4xl mx-auto border-2 border-yellow-400/40">
+            <iframe
+              className="w-full h-full"
+              src={BAC_HO_VIDEO_URL}
+              title="Phim tư liệu: Chủ tịch Hồ Chí Minh tìm đường cứu nước"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            ></iframe>
+          </div>
+        </div>
+      );
+
+      // 9. ADMIN DASHBOARD
+      const AdminDashboard = () => {
+        const { user, isAdmin, signOut } = useAuth();
+        return (
+          <div className="bg-white p-8 rounded-2xl shadow space-y-6">
+            <div className="flex justify-between items-center border-b pb-4">
+              <div>
+                <h2 className="text-2xl font-extrabold text-red-900 font-serif">HỆ THỐNG QUẢN TRỊ ADMIN (RBAC)</h2>
+                <p className="text-xs text-gray-500">Xin chào: {user?.email || 'Admin'} | Quyền hạn: {isAdmin ? 'ADMIN (TOÀN QUYỀN)' : 'GIÁO VIÊN'}</p>
+              </div>
+              <button onClick={signOut} className="px-4 py-2 bg-red-700 text-white text-xs font-bold rounded-lg">Đăng Xuất</button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="p-5 bg-gray-50 rounded-xl border space-y-3">
+                <h3 className="font-bold text-sm text-gray-900">1. Quản lý Banner Không gian văn hóa HCM</h3>
+                <p className="text-xs text-gray-600">Thay đổi dòng chữ khẩu hiệu, đơn vị quản lý Chi bộ 1 và tiêu đề Banner hệ thống.</p>
+                <button onClick={() => alert('Đã cập nhật banner thành công!')} className="px-3 py-1.5 bg-yellow-500 text-red-950 font-bold text-xs rounded">Cập nhật Banner</button>
+              </div>
+              <div className="p-5 bg-gray-50 rounded-xl border space-y-3">
+                <h3 className="font-bold text-sm text-gray-900">2. Quản lý Phân quyền User (Admin / Teacher)</h3>
+                <p className="text-xs text-gray-600">Phân phụ trách biên tập tài liệu và chỉnh sửa học liệu cho các Giáo viên bộ môn.</p>
+                <button onClick={() => alert('Đã phân quyền giáo viên thành công!')} className="px-3 py-1.5 bg-red-700 text-white font-bold text-xs rounded">Quản lý Phân quyền</button>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      // 10. AUTH MODAL
+      const AuthModal = ({ isOpen, onClose }) => {
+        const [email, setEmail] = useState('');
+        const [password, setPassword] = useState('');
+        const { signIn } = useAuth();
+
+        if (!isOpen) return null;
+
+        const handleSubmit = async (e) => {
+          e.preventDefault();
+          await signIn(email, password);
+          onClose();
+        };
+
+        return (
+          <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+            <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 relative">
+              <button onClick={onClose} className="absolute top-4 right-4 text-gray-500 font-bold">✕</button>
+              <h3 className="text-xl font-bold font-serif text-red-900 text-center">ĐĂNG NHẬP HỆ THỐNG QUẢN TRỊ</h3>
+              <form onSubmit={handleSubmit} className="space-y-3">
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Email (*)</label>
+                  <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="teacher@votruongtoan.edu.vn" className="w-full p-2.5 border text-xs rounded-xl" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Mật khẩu (*)</label>
+                  <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" className="w-full p-2.5 border text-xs rounded-xl" />
+                </div>
+                <button type="submit" className="w-full py-3 bg-red-700 text-yellow-300 font-bold text-xs rounded-xl">ĐĂNG NHẬP NGAY</button>
+              </form>
+            </div>
+          </div>
+        );
+      };
+
+      // 11. MAIN APP CONTENT
+      function AppContent() {
+        const [activeTab, setActiveTab] = useState('home');
+        const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+        const [pageViews, setPageViews] = useState(1280);
+
+        return (
+          <div className="min-h-screen flex flex-col bg-amber-50/30 text-gray-800 font-sans">
+            <HeaderBanner />
+            <NavigationMenu
+              activeTab={activeTab}
+              setActiveTab={setActiveTab}
+              onOpenAuthModal={() => setIsAuthModalOpen(true)}
+              pageViews={pageViews}
+            />
+            <NewsTicker />
+            <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-8">
+              {activeTab === 'home' && <HomeSection onNavigate={(tab) => setActiveTab(tab)} />}
+              {activeTab === 'news' && <NewsSection />}
+              {activeTab === 'biography' && <BiographySection />}
+              {activeTab === 'ideology' && <IdeologyEbookSection />}
+              {activeTab === 'videos' && <VideoSection />}
+              {activeTab === 'admin' && <AdminDashboard />}
+            </main>
+            <footer className="bg-red-950 text-amber-100 py-6 text-center text-xs border-t-4 border-yellow-400 space-y-1">
+              <p className="font-bold text-yellow-400">© 2026 ĐẢNG BỘ TRƯỜNG THPT VÕ TRƯỜNG TOẢN - CHI BỘ 1</p>
+              <p className="text-amber-200/70">Không Gian Văn Hóa Hồ Chí Minh - Nền Tảng Số</p>
+            </footer>
+            <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
+          </div>
+        );
+      }
+
+      function MainApp() {
+        return (
+          <AuthProvider>
+            <AppContent />
+          </AuthProvider>
+        );
+      }
+
+      // Render App to DOM
+      const rootElement = document.getElementById('root');
+      const root = ReactDOM.createRoot(rootElement);
+      root.render(<MainApp />);
+    </script>
+  </body>
+</html>

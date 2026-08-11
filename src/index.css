@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Be Vietnam Pro', sans-serif;
+  }
+  h1, h2, h3, .heading-serif {
+    font-family: 'Be Vietnam Pro', sans-serif;
+  }
+}
+
+.gradient-hcm {
+  background: linear-gradient(135deg, #C8102E 0%, #900C1F 100%);
+}
+
+.gradient-gold {
+  background: linear-gradient(135deg, #FFD700 0%, #D4AF37 100%);
+}
+
+.lotus-bg {
+  background-color: #FFFDF9;
+  background-image: radial-gradient(#C8102E 0.5px, transparent 0.5px), radial-gradient(#C8102E 0.5px, #FFFDF9 0.5px);
+  background-size: 20px 20px;
+  background-position: 0 0, 10px 10px;
+  background-opacity: 0.03;
+}
+
+.banner-pattern {
+  background-color: #C8102E;
+  background-image: radial-gradient(rgba(255, 215, 0, 0.2) 1px, transparent 0);
+  background-size: 16px 16px;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+::-webkit-scrollbar-thumb {
+  background: #C8102E;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #900C1F;
+}
